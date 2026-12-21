@@ -22,7 +22,7 @@ export const organizationActions = [
 ] as const;
 export type OrganizationAction = (typeof organizationActions)[number];
 
-/** Authorization ceiling; only READ_BASIC is exposed for existing organizations. */
+/** Authorization ceiling; actions still require a dedicated use case. */
 export const permissionMatrix: Readonly<
   Record<MembershipRole, readonly OrganizationAction[]>
 > = {
@@ -34,7 +34,7 @@ export const permissionMatrix: Readonly<
     "MANAGE_OPERATOR",
     "LEAVE",
   ],
-  OPERATOR: ["READ_BASIC", "LEAVE"],
+  OPERATOR: ["READ_BASIC", "LIST_MEMBERS", "LEAVE"],
 };
 
 export function assertOrganizationPermission(

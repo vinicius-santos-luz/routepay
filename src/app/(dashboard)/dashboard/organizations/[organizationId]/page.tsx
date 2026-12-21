@@ -72,10 +72,17 @@ export default async function OrganizationPage({
           </dd>
         </div>
       </dl>
+      {organization.status === "ACTIVE" && (
+        <Link
+          href={`/dashboard/organizations/${organization.id}/members`}
+          className="button-secondary mt-6 inline-flex"
+        >
+          Consultar membros e convites
+        </Link>
+      )}
       <p className="mt-6 text-sm leading-relaxed text-muted">
-        Nesta entrega, estão disponíveis a criação e a consulta de organizações.
-        Administração de membros, carteiras e pagamentos permanecem
-        indisponíveis.
+        Alteração de papéis, remoção de membros, carteiras e pagamentos
+        permanecem indisponíveis.
       </p>
     </>
   );

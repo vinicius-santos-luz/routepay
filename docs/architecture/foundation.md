@@ -1,5 +1,8 @@
 # Fundação do monólito modular
 
+Esta página descreve a primeira entrega. Para membros/convites e a correção de
+21/12/2026, ver [estado e limites](../testing/invitation-acceptance-lockdown.md).
+
 O monólito implementa apresentação, ferramentas locais, autenticação Better Auth
 com PostgreSQL e a primeira entrega de organizações: criar, listar e consultar com
 autorização no servidor. Não implementa regras financeiras ou administração de membros.

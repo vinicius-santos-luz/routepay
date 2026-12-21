@@ -1,5 +1,9 @@
 # Fundação de autenticação local
 
+Registro histórico da primeira entrega de 08/11/2026. Não descreve uma consulta atual
+dos clusters. Para o bloqueio de convites e as evidências consultadas em 21/12/2026,
+ver [estado e limites](../testing/invitation-acceptance-lockdown.md).
+
 Estado confirmado: Google OAuth, login e logout funcionando. As migrations
 `0001_better_auth.sql` e `0002_organizations.sql` estão aplicadas nos dois clusters
 PostgreSQL **18.6** locais no WSL:
