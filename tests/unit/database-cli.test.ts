@@ -14,8 +14,9 @@ const script = fileURLToPath(
 function cli(
   command: "target" | "migrate",
   configuration: Record<string, string> = {},
+  args: string[] = [],
 ) {
-  return spawnSync(process.execPath, [script, command], {
+  return spawnSync(process.execPath, [script, command, ...args], {
     env: { PATH: process.env.PATH, NODE_ENV: "test", ...configuration },
     encoding: "utf8",
     timeout: 5000,
@@ -50,7 +51,12 @@ describe("CLI sem credenciais reais, conexões ou migrations", () => {
       port: 5432,
       database: "routepay_dev",
       user: "routepay_migrator",
-      migrations: ["0001_better_auth.sql", "0002_organizations.sql"],
+      migrations: [
+        "0001_better_auth.sql",
+        "0002_organizations.sql",
+        "0003_organization_members.sql",
+        "0004_block_invitation_acceptance.sql",
+      ],
     });
     expect(result.stdout).not.toContain("postgresql://");
   });
@@ -60,5 +66,58 @@ describe("CLI sem credenciais reais, conexões ou migrations", () => {
     );
     expect(pkg.scripts["db:target"]).toBe("node scripts/database.mts target");
     expect(pkg.scripts["db:migrate"]).toBe("node scripts/database.mts migrate");
+  });
+  it("recusa migration em 5433 sem confirmação explícita antes de conectar", () => {
+    const result = cli("migrate", {
+      MIGRATION_DATABASE_URL:
+        migrationEnvironmentFixture().MIGRATION_DATABASE_URL.replace(
+          ":5432",
+          ":5433",
+        ),
+    });
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("--isolated-test=18/routepay_test");
+  });
+  it.each([
+    [5432, ["--isolated-test=18/routepay_test"]],
+    [5433, ["--isolated-test=18/main"]],
+    [
+      5433,
+      ["--isolated-test=18/routepay_test", "--isolated-test=18/routepay_test"],
+    ],
+  ] as const)(
+    "recusa confirmação divergente ou ambígua em %i sem conexão",
+    (port, args) => {
+      const result = cli(
+        "target",
+        {
+          MIGRATION_DATABASE_URL:
+            migrationEnvironmentFixture().MIGRATION_DATABASE_URL.replace(
+              ":5432",
+              `:${port}`,
+            ),
+        },
+        [...args],
+      );
+      expect(result.status).toBe(1);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).not.toContain("postgresql://");
+    },
+  );
+  it("inspeciona o alvo isolado confirmado sem abrir conexão", () => {
+    const result = cli(
+      "target",
+      {
+        MIGRATION_DATABASE_URL:
+          migrationEnvironmentFixture().MIGRATION_DATABASE_URL.replace(
+            ":5432",
+            ":5433",
+          ),
+      },
+      ["--isolated-test=18/routepay_test"],
+    );
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).port).toBe(5433);
   });
 });

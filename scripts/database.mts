@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { Client } from "pg";
+import { IntegrationSafetyError } from "../tests/integration/postgres-target.ts";
+import { requireIsolatedMigrationTarget } from "../tests/integration/member-contract.ts";
 import {
   DatabaseTargetError,
   MigrationConfirmationError,
@@ -7,10 +9,10 @@ import {
   requireMigrationConfirmation,
 } from "../src/server/db/target-policy.ts";
 import {
-  applyLocalMigrations,
   MigrationSafetyError,
   readMigrations,
 } from "../src/server/db/migrations.ts";
+import { runMigrationConnection } from "./migration-connection.mts";
 
 async function main() {
   const command = process.argv[2];
@@ -20,6 +22,17 @@ async function main() {
   const target = parseMigrationDatabaseTarget(
     process.env.MIGRATION_DATABASE_URL,
   );
+  const isolatedFlags = process.argv
+    .slice(3)
+    .filter((value) => value.startsWith("--isolated-test="));
+  if (isolatedFlags.length > 1)
+    throw new MigrationSafetyError("Confirmação de cluster ambígua.");
+  const isolated = isolatedFlags[0]?.slice("--isolated-test=".length);
+  if (isolated !== undefined) requireIsolatedMigrationTarget(target, isolated);
+  if (command === "migrate" && target.port === 5433 && isolated === undefined)
+    throw new MigrationSafetyError(
+      "A porta de testes exige --isolated-test=18/routepay_test.",
+    );
   const migrations = await readMigrations(
     fileURLToPath(new URL("../db/migrations", import.meta.url)),
   );
@@ -49,22 +62,18 @@ async function main() {
     statement_timeout: 10000,
     query_timeout: 15000,
   });
-  try {
-    await client.connect();
-    const applied = await applyLocalMigrations(
-      client,
-      target,
-      confirmation,
-      migrations,
-    );
-    console.log(
-      applied.length
-        ? `Migrations aplicadas: ${applied.join(", ")}`
-        : "Banco local já atualizado.",
-    );
-  } finally {
-    await client.end();
-  }
+  const applied = await runMigrationConnection(
+    client,
+    target,
+    confirmation,
+    migrations,
+    isolated,
+  );
+  console.log(
+    applied.length
+      ? `Migrations aplicadas: ${applied.join(", ")}`
+      : "Banco local já atualizado.",
+  );
 }
 
 main().catch((error: unknown) => {
@@ -72,6 +81,7 @@ main().catch((error: unknown) => {
   console.error(
     error instanceof MigrationSafetyError ||
       error instanceof DatabaseTargetError ||
+      error instanceof IntegrationSafetyError ||
       error instanceof MigrationConfirmationError
       ? error.message
       : "Não foi possível executar a operação no PostgreSQL local do RoutePay. Nenhum detalhe de conexão foi registrado.",

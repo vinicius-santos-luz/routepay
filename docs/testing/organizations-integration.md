@@ -1,5 +1,10 @@
 # Integração PostgreSQL de organizações
 
+Este executor valida o baseline 0001/0002 e rejeita histórico contendo a 0003.
+Para a segunda entrega, usar [o procedimento de integração de membros e convites](organization-members-integration.md).
+O canal privado de credenciais é compartilhado em `scripts/integration-cli.mts`;
+a suíte original e sua política de destino permanecem preservadas.
+
 Executor real, separado dos testes unitários e restrito a
 `127.0.0.1:5433/routepay_dev`, cluster `18/routepay_test`. Não executa migrations,
 não aceita outra URL e não lê arquivos dotenv. Não usa o pool/configuração do

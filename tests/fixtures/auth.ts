@@ -13,3 +13,12 @@ export function migrationEnvironmentFixture() {
       "postgresql://routepay_migrator@127.0.0.1:5432/routepay_dev",
   };
 }
+
+/** Entirely fictitious provider configuration, never used for OAuth requests. */
+export function googleAuthEnvironmentFixture() {
+  return {
+    ...authEnvironmentFixture(),
+    GOOGLE_CLIENT_ID: "unit-test-only-google-client-id",
+    GOOGLE_CLIENT_SECRET: "unit-test-only-google-client-secret",
+  };
+}

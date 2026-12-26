@@ -1,10 +1,12 @@
 # Organizações — primeira entrega
 
-Esta entrega implementa somente criar, listar e consultar organizações, com
+A primeira entrega implementou criar, listar e consultar organizações, com
 Google OAuth e sessão Better Auth. Não executa migrations na inicialização.
 O arquivo `0001` e as tabelas Better Auth permanecem preservados.
 
-Estado confirmado dos clusters PostgreSQL **18.6** locais no WSL:
+Registro histórico da primeira entrega (**08/11/2026**), sem reconsulta dos clusters
+em 21/12/2026. O estado posterior e as evidências locais da `0003` estão em
+[estado e limites](../testing/invitation-acceptance-lockdown.md).
 
 | Ambiente        | Cluster            | Host/porta       | Banco          | Migrations aplicadas |
 | --------------- | ------------------ | ---------------- | -------------- | -------------------- |
@@ -25,6 +27,16 @@ foi validado manualmente; não foi executada uma suíte HTTP automatizada.
 No cluster isolado, foram aprovados **52 cenários reais de integração**, incluindo
 RLS, permissões, integridade, Unicode, rollback e concorrência. Esses resultados
 não tornam a aplicação pronta para produção.
+
+A segunda entrega prepara listagem de membros e convites vinculados a e-mail,
+descritos em [membros e convites](organization-members.md). Há relatório histórico
+local de 66 cenários da `0003` no cluster isolado. A correção offline não o reexecutou;
+a validação final posterior repetiu esses cenários em cluster novo e descartável.
+A nova `0004` foi validada em PostgreSQL descartável em 21/12/2026 e não foi aplicada
+em bancos permanentes; ver [relatório final](../testing/final-validation-20261221.md). O aceite é negado
+na ação e no caso de uso. Alteração de papéis, remoção e
+readmissão de membros continuam indisponíveis. Os resultados anteriores de 52
+cenários se referem somente à fundação `0001`/`0002`.
 
 ## Camadas e entradas
 
@@ -101,17 +113,17 @@ estado não constituem transições. `created_by_user_id` não concede acesso pe
 
 ## Matriz de autorização
 
-| Ação                          | OWNER                           | ADMIN | OPERATOR | Exposta agora |
-| ----------------------------- | ------------------------------- | ----- | -------- | ------------- |
-| Consultar organização ativa   | Sim                             | Sim   | Sim      | Sim           |
-| Consultar organização inativa | Sim                             | Não   | Não      | Sim           |
-| Atualizar dados permitidos    | Sim                             | Sim   | Não      | Não           |
-| Listar membros                | Sim                             | Sim   | Não      | Não           |
-| Administrar OPERATOR          | Sim                             | Sim   | Não      | Não           |
-| Administrar ADMIN             | Sim                             | Não   | Não      | Não           |
-| Administrar propriedade       | Sim, fluxo específico           | Não   | Não      | Não           |
-| Desativar/reativar            | Sim                             | Não   | Não      | Não           |
-| Sair                          | Somente preservando outro OWNER | Sim   | Sim      | Não           |
+| Ação                          | OWNER                           | ADMIN | OPERATOR | Exposta agora     |
+| ----------------------------- | ------------------------------- | ----- | -------- | ----------------- |
+| Consultar organização ativa   | Sim                             | Sim   | Sim      | Sim               |
+| Consultar organização inativa | Sim                             | Não   | Não      | Sim               |
+| Atualizar dados permitidos    | Sim                             | Sim   | Não      | Não               |
+| Listar membros                | Sim                             | Sim   | Sim      | Preparado em 0003 |
+| Administrar OPERATOR          | Sim                             | Sim   | Não      | Não               |
+| Administrar ADMIN             | Sim                             | Não   | Não      | Não               |
+| Administrar propriedade       | Sim, fluxo específico           | Não   | Não      | Não               |
+| Desativar/reativar            | Sim                             | Não   | Não      | Não               |
+| Sair                          | Somente preservando outro OWNER | Sim   | Sim      | Não               |
 
 Todos exigem vínculo ativo e sessão válida. A matriz é um limite de autorização,
 não um executor de ações nem substituto das regras do alvo/último OWNER. Não há
@@ -256,7 +268,8 @@ Build/testes de qualidade são feitos em uma cópia
 temporária no repositório, sem dotenv e com ambiente de processo limpo, evitando
 ler credenciais ou `.env.local`.
 
-Pendências: suíte HTTP automatizada, ampliação da revisão de acessibilidade, convites e aceite,
+Pendências: revisão e validação real do bloqueio `0004`, futura prova de e-mail
+com persistência em `0005`, suíte HTTP automatizada, ampliação da revisão de acessibilidade,
 limites de criação/paginação, administração de membros, revogação administrativa,
 reautenticação, MFA, política de retenção e auditoria transacional de alterações.
 Remoção lógica não mantém sozinha todas as versões históricas: auditoria deve

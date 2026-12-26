@@ -60,6 +60,8 @@ describe("migrations locais sem conexões reais", () => {
     expect(migrations.map((item) => item.name)).toEqual([
       "0001_better_auth.sql",
       "0002_organizations.sql",
+      "0003_organization_members.sql",
+      "0004_block_invitation_acceptance.sql",
     ]);
     expect(migrations[0]?.name).toBe("0001_better_auth.sql");
     expect(migrations[0]?.checksum).toBe(

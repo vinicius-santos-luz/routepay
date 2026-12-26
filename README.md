@@ -37,33 +37,41 @@ A implementação atual concentra-se na fundação da aplicação: autenticaçã
 
 A primeira organização foi criada e consultada em um fluxo HTTP autenticado validado manualmente no ambiente local.
 
-**Ainda não estão implementados:** convites, administração de membros, transferência de propriedade, paginação e auditoria operacional.
+### Segunda entrega de organizações
+
+A segunda entrega prepara listagem de membros e emissão, consulta e revogação de convites manuais. **O aceite está bloqueado incondicionalmente na ação e no caso de uso**, inclusive com token e sessão válidos, até existir comprovação atual da titularidade do e-mail.
+
+A migration `0003_organization_members.sql` permanece imutável. A nova `0004_block_invitation_acceptance.sql` foi validada em **21/12/2026**, exclusivamente em PostgreSQL 18.7 temporário e descartável: substitui o aceite SQL por recusa fixa, revoga EXECUTE e verifica privilégios efetivos e caminhos indiretos. Não foi aplicada em bancos permanentes. A fundação offline de verificação de e-mail permanece preservada; sua futura migration passa a ser `0005`.
+
+A validação final repetiu **52 cenários da fundação e 66 da `0003`**, seguidos de **35 verificações após a `0004`**, sem usar `routepay_dev` ou credenciais existentes. As cinco referências antigas ao nome do banco nas ACLs foram adaptadas apenas no executor temporário; a `0004` foi executada sem adaptações. Consulte o [relatório final e suas limitações](docs/testing/final-validation-20261221.md) e a [arquitetura de membros e convites](docs/architecture/organization-members.md).
+
+Alteração de papéis, remoção e readmissão de membros, transferência de propriedade, quotas, paginação e auditoria operacional permanecem pendentes.
 
 ### Rotas disponíveis
 
-| Rota | Responsabilidade |
-| --- | --- |
-| `/` | Página institucional pública |
-| `/login` | Entrada com Google OAuth, quando configurado |
-| `/dashboard` | Área administrativa protegida |
-| `/dashboard/organizations` | Criação e listagem de organizações |
-| `/dashboard/organizations/[organizationId]` | Consulta de organização autorizada |
-| `/api/auth/[...all]` | Handlers GET/POST do Better Auth |
+| Rota                                        | Responsabilidade                             |
+| ------------------------------------------- | -------------------------------------------- |
+| `/`                                         | Página institucional pública                 |
+| `/login`                                    | Entrada com Google OAuth, quando configurado |
+| `/dashboard`                                | Área administrativa protegida                |
+| `/dashboard/organizations`                  | Criação e listagem de organizações           |
+| `/dashboard/organizations/[organizationId]` | Consulta de organização autorizada           |
+| `/api/auth/[...all]`                        | Handlers GET/POST do Better Auth             |
 
 ---
 
 ## Stack tecnológica
 
-| Camada | Tecnologias |
-| --- | --- |
-| Aplicação web | Next.js 16, React 19, App Router |
-| Linguagem | TypeScript em modo estrito |
-| Interface | Tailwind CSS 4 |
-| Autenticação | Better Auth 1.7.18, Google OAuth |
-| Banco de dados | PostgreSQL 18.6, driver `pg` 8.23.1 |
-| Testes | Vitest 5 e testes de integração PostgreSQL |
-| Qualidade | ESLint 9, Prettier |
-| Ambiente | Node.js 24, npm 11, WSL/Linux |
+| Camada         | Tecnologias                                |
+| -------------- | ------------------------------------------ |
+| Aplicação web  | Next.js 16, React 19, App Router           |
+| Linguagem      | TypeScript em modo estrito                 |
+| Interface      | Tailwind CSS 4                             |
+| Autenticação   | Better Auth 1.7.18, Google OAuth           |
+| Banco de dados | PostgreSQL 18.6, driver `pg` 8.23.1        |
+| Testes         | Vitest 5 e testes de integração PostgreSQL |
+| Qualidade      | ESLint 9, Prettier                         |
+| Ambiente       | Node.js 24, npm 11, WSL/Linux              |
 
 A aplicação utiliza o driver PostgreSQL diretamente, sem ORM adicional.
 
@@ -161,16 +169,16 @@ Esses controles não equivalem a uma auditoria independente de segurança nem to
 
 O projeto diferencia testes com dependências simuladas, integração com PostgreSQL real e validação manual de fluxos HTTP.
 
-| Nível | Evidência documentada | Limitação |
-| --- | --- | --- |
-| Testes unitários | Ambiente, sessões, políticas, casos de uso e contratos | Não executam OAuth completo nem substituem testes com banco real |
-| Integração PostgreSQL | 52 cenários aprovados em cluster isolado | Não demonstram segurança ou comportamento de produção |
-| Fluxo HTTP autenticado | Criação, listagem e consulta de organização verificadas manualmente | Não existe suíte HTTP end-to-end automatizada para esse fluxo |
-| Build e qualidade | Scripts de lint, typecheck, formatação, testes e build | Precisam ser executados no ambiente de quem estiver avaliando |
+| Nível                  | Evidência documentada                                               | Limitação                                                        |
+| ---------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Testes unitários       | Ambiente, sessões, políticas, casos de uso e contratos              | Não executam OAuth completo nem substituem testes com banco real |
+| Integração PostgreSQL  | 153 cenários/verificações em PostgreSQL descartável em 21/12/2026   | Não verificam bancos permanentes ou HTTP ponta a ponta           |
+| Fluxo HTTP autenticado | Criação, listagem e consulta de organização verificadas manualmente | Não existe suíte HTTP end-to-end automatizada para esse fluxo    |
+| Build e qualidade      | Scripts de lint, typecheck, formatação, testes e build              | Precisam ser executados no ambiente de quem estiver avaliando    |
 
-Os **52 cenários de integração PostgreSQL** abrangem, entre outros, RLS, permissões, integridade, Unicode, rollback e concorrência.
+Os cenários históricos de integração PostgreSQL abrangem, entre outros, RLS, permissões, integridade, Unicode, rollback e concorrência. Os relatórios locais foram consultados em **21/12/2026**; não contêm timestamp de execução. As referências datadas e suas limitações estão no [registro de evidências](docs/testing/invitation-acceptance-lockdown.md).
 
-Esses resultados são provenientes da documentação do projeto. Não foram reexecutados durante a preparação deste README.
+A validação final posterior executou novamente 52 e 66 cenários em um cluster novo e 35 verificações do bloqueio, conforme o [relatório final](docs/testing/final-validation-20261221.md). Testes offline continuam sendo evidência separada de PostgreSQL real. O ambiente de desenvolvimento não foi acessado.
 
 Documentação complementar:
 
@@ -221,15 +229,15 @@ cp .env.example .env.local
 
 Variáveis relevantes:
 
-| Variável | Finalidade |
-| --- | --- |
-| `APP_ENV` | Ambiente local ou de testes |
-| `DATABASE_URL` | Conexão da aplicação com `routepay_app` |
+| Variável                 | Finalidade                                  |
+| ------------------------ | ------------------------------------------- |
+| `APP_ENV`                | Ambiente local ou de testes                 |
+| `DATABASE_URL`           | Conexão da aplicação com `routepay_app`     |
 | `MIGRATION_DATABASE_URL` | Conexão exclusiva do executor de migrations |
-| `BETTER_AUTH_URL` | Origem configurada da aplicação |
-| `BETTER_AUTH_SECRET` | Segredo local de autenticação |
-| `GOOGLE_CLIENT_ID` | Identificador OAuth do Google |
-| `GOOGLE_CLIENT_SECRET` | Segredo OAuth do Google |
+| `BETTER_AUTH_URL`        | Origem configurada da aplicação             |
+| `BETTER_AUTH_SECRET`     | Segredo local de autenticação               |
+| `GOOGLE_CLIENT_ID`       | Identificador OAuth do Google               |
+| `GOOGLE_CLIENT_SECRET`   | Segredo OAuth do Google                     |
 
 Não existem valores padrão para credenciais de banco ou segredo de autenticação.
 
@@ -265,9 +273,9 @@ Isso não realiza deploy.
 
 O desenvolvimento utiliza dois clusters PostgreSQL locais e separados.
 
-| Finalidade | Cluster | Porta | Banco |
-| --- | --- | --- | --- |
-| Desenvolvimento | `18/main` | `5432` | `routepay_dev` |
+| Finalidade         | Cluster            | Porta  | Banco          |
+| ------------------ | ------------------ | ------ | -------------- |
+| Desenvolvimento    | `18/main`          | `5432` | `routepay_dev` |
 | Integração isolada | `18/routepay_test` | `5433` | `routepay_dev` |
 
 Ambos possuem as migrations `0001` e `0002` aplicadas, conforme a documentação de 08/11/2026.
@@ -280,7 +288,7 @@ Esses registros descrevem o ambiente utilizado no desenvolvimento e não signifi
 
 As próximas capacidades previstas incluem:
 
-- Convites e administração de membros de organizações.
+- Validação e conclusão dos convites e da administração de membros de organizações.
 - Cadastro e gerenciamento de fornecedores.
 - Vínculo de carteiras e prova de posse.
 - Intenções e aprovações de pagamentos.
@@ -307,7 +315,7 @@ Também não foram integrados Neon, Playwright ou infraestrutura de produção.
 - Não utiliza MultiHopper.
 - Não possui ambiente de produção nem deploy público.
 - Não possui MFA ou administração completa de sessões.
-- Não implementa convites ou administração de membros.
+- Possui uma implementação inicial de membros e convites, pendente de validação real e aprovação dos controles de segurança.
 - Não possui suíte HTTP end-to-end automatizada.
 - Não deve ser utilizado para custodiar fundos ou processar operações financeiras.
 
@@ -326,4 +334,4 @@ O RoutePay é um projeto em evolução. Cada módulo futuro exigirá implementa�
 
 **RoutePay — Projeto de engenharia de software em desenvolvimento.**
 
-*Foco em arquitetura modular, autenticação, persistência, autorização e evolução incremental.*
+_Foco em arquitetura modular, autenticação, persistência, autorização e evolução incremental._

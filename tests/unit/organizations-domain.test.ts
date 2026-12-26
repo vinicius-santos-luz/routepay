@@ -145,7 +145,7 @@ describe("autorização empresarial pura (sem comprovação de RLS)", () => {
       "MANAGE_OPERATOR",
       "LEAVE",
     ],
-    OPERATOR: ["READ_BASIC", "LEAVE"],
+    OPERATOR: ["READ_BASIC", "LIST_MEMBERS", "LEAVE"],
   };
   it.each(membershipRoles)("mantém a matriz explícita de %s", (role) => {
     expect(permissionMatrix[role]).toEqual(expected[role]);
