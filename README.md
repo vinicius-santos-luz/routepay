@@ -171,10 +171,12 @@ O projeto diferencia testes com dependências simuladas, integração com Postgr
 
 | Nível                  | Evidência documentada                                               | Limitação                                                        |
 | ---------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Testes unitários       | Ambiente, sessões, políticas, casos de uso e contratos              | Não executam OAuth completo nem substituem testes com banco real |
+| Testes unitários       | 766 testes em 35 arquivos, aprovados no CI em 26/12/2026            | Não executam OAuth completo nem substituem testes com banco real |
 | Integração PostgreSQL  | 153 cenários/verificações em PostgreSQL descartável em 21/12/2026   | Não verificam bancos permanentes ou HTTP ponta a ponta           |
 | Fluxo HTTP autenticado | Criação, listagem e consulta de organização verificadas manualmente | Não existe suíte HTTP end-to-end automatizada para esse fluxo    |
-| Build e qualidade      | Scripts de lint, typecheck, formatação, testes e build              | Precisam ser executados no ambiente de quem estiver avaliando    |
+| Build e qualidade      | Formatação, lint, typecheck e build aprovados no CI em 26/12/2026   | Precisam ser executados no ambiente de quem estiver avaliando    |
+
+O [CI de 26/12/2026](https://github.com/vinicius-santos-luz/routepay/actions/runs/51904723946) também executou as auditorias npm completa e de produção, sem vulnerabilidades reportadas. Os testes com PostgreSQL são executados separadamente, fora do workflow.
 
 Os cenários históricos de integração PostgreSQL abrangem, entre outros, RLS, permissões, integridade, Unicode, rollback e concorrência. Os relatórios locais foram consultados em **21/12/2026**; não contêm timestamp de execução. As referências datadas e suas limitações estão no [registro de evidências](docs/testing/invitation-acceptance-lockdown.md).
 
