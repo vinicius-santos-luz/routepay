@@ -2,6 +2,8 @@
 
 ### Enterprise Payments Platform — Em desenvolvimento
 
+[![CI](https://github.com/vinicius-santos-luz/routepay/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/vinicius-santos-luz/routepay/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+
 O **RoutePay** é um projeto de engenharia de software voltado à construção de uma plataforma empresarial de pagamentos com stablecoins.
 
 A visão do produto contempla organizações, fornecedores, carteiras, aprovações, execução não custodial, reconciliação e comprovantes. **Essas funcionalidades financeiras ainda não foram implementadas.**
